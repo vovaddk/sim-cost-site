@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SIM cost · Dashboard</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="locked">
+<main class="gate" id="gate">
+  <form class="gate-card" id="gate-form">
+    <img src="assets/logo-droam.svg" alt="Droam" width="110" height="22">
+    <h1>Sign in</h1>
+    <p>SIM cost dashboard. The data is encrypted and opens only with the password.</p>
+    <input type="text" name="username" autocomplete="username" value="sim-cost" hidden>
+    <label for="gate-password">Password</label>
+    <input class="field" id="gate-password" type="password" autocomplete="current-password" required aria-describedby="gate-error">
+    <label class="check"><input type="checkbox" id="gate-show"> Show the password</label>
+    <p class="gate-error" id="gate-error" role="alert"></p>
+    <button class="btn blue" id="gate-open" type="submit">Sign in</button>
+    <noscript>JavaScript is needed to open the data.</noscript>
+  </form>
+</main>
+<a class="jump" id="skip" href="#page">Skip to the content</a>
+<header class="bar"><div class="bar-in">
+  <a class="logo" href="./" aria-label="Dashboard"><img src="assets/logo-droam.svg" alt="Droam"></a>
+  <nav class="nav" id="nav" aria-label="Pages"><ul>
+    <li><a href="#overview" data-tab="overview" aria-current="page"><i class="i" style="--i:url(assets/nav-home.svg)"></i>Overview</a></li>
+    <li><a href="#check" data-tab="check"><i class="i" style="--i:url(assets/nav-check.svg)"></i>Checks<span class="n" id="hot" hidden></span></a></li>
+    <li><a href="#suppliers" data-tab="suppliers"><i class="i" style="--i:url(assets/nav-suppliers.svg)"></i>Suppliers</a></li>
+    <li><a href="#customers" data-tab="customers"><i class="i" style="--i:url(assets/nav-customers.svg)"></i>Customers</a></li>
+    <li><a href="#products" data-tab="products"><i class="i" style="--i:url(assets/nav-products.svg)"></i>Products</a></li>
+  </ul></nav>
+  <div class="bar-end"><button type="button" class="btn" id="sign-out">Sign out</button>
+    <button type="button" class="round" popovertarget="menu" aria-label="More pages"><i class="i" style="--i:url(assets/menu.svg)"></i></button></div>
+  <nav class="menu" id="menu" popover="auto" aria-label="More pages">
+    <a href="./?director" id="to-director"><i class="i" style="--i:url(assets/nav-summary.svg)"></i><span>Director summary</span></a>
+    <button type="button" id="help"><i class="i" style="--i:url(assets/help.svg)"></i>How it is calculated</button>
+  </nav>
+</div></header>
+<div class="wrap">
+<div class="title">
+  <div><h1 id="title">Overview</h1><div class="sub"><span id="completeness" class="tag" hidden></span><span id="meta" role="status"></span><span id="calc"></span></div></div>
+  <div class="pick" id="filterbar" role="group" aria-label="Month and filters for the whole page">
+    <button type="button" class="more" id="f-clear" hidden>Clear filters</button>
+    <select id="period" aria-label="Month"></select>
+    <select id="f-supplier" aria-label="Supplier"></select>
+    <select id="f-customer" aria-label="Customer"></select>
+    <select id="f-product" aria-label="Product"></select>
+  </div>
+</div>
+<p class="lede" id="lede"></p>
+<section id="sum" aria-label="The month's figures">
+  <div class="stats" id="kpi" hidden></div>
+  <section class="month" id="month" aria-label="Result of the month"><div class="hero" id="hero"></div><div class="tile" id="rev"></div><div class="tile" id="cost"></div></section>
+  <div class="flag"><i class="i" style="--i:url(assets/help.svg)"></i><div><p id="apart" hidden></p><p id="notes" hidden></p></div></div>
+</section>
+<main id="page" tabindex="-1">
+  <div id="no-data" class="blank-page" hidden>No reports yet. Choose a month below and press “Run director”, or use <code>python -m simcost director</code>.</div>
+
+  <div data-panel="overview">
+    <section><div class="top"><h2>Suppliers</h2><p id="to-pay" hidden></p></div><ul class="cards" id="sup-cards"></ul></section>
+    <div class="two" id="both">
+      <section class="tile"><div class="top"><h2>Needs attention</h2><p id="todo-note"></p></div><ul class="tasks" id="todo"></ul><p id="todo-foot" hidden><button type="button" class="more" id="todo-all"></button></p></section>
+      <div class="flow"><section class="tile" id="people"><div class="top"><h2>Highest Gross Profit</h2><div class="chips" id="by" role="group" aria-label="Show"></div></div><ul class="best" id="best"></ul>
+        <h3 class="low" id="low-head" hidden>Lowest Gross Profit</h3><ul class="best" id="low" hidden></ul>
+        <div class="key" style="margin-top:20px"><span><i class="dot" style="--c:var(--cogs)"></i>COGS</span><span><i class="dot" style="--c:var(--profit)"></i>Gross Profit</span><span id="key-loss" hidden><i class="dot" style="--c:var(--loss)"></i>Loss</span><span id="key-unknown" hidden><i class="dot stripes"></i>Cost unknown</span></div>
+        <p style="margin-top:8px"><button type="button" class="more" id="by-all"></button></p></section>
+      <section class="tile" id="trend-block"><h2>Month by month</h2><div class="scroll fit" tabindex="0" role="region" aria-label="Month by month"><table id="trend"></table></div></section></div>
+    </div>
+  </div>
+
+  <div data-panel="check" hidden>
+    <div class="chips" id="iss-status" role="group" aria-label="Status"></div>
+    <div class="tools">
+      <select id="iss-sup" aria-label="Supplier"></select>
+      <select id="iss-group" aria-label="Check"></select>
+      <select id="iss-sort" aria-label="Order"><option value="severity">Most severe first</option><option value="credit">Largest credit first</option><option value="old">Oldest first</option></select>
+      <span class="push" id="iss-credit"></span>
+    </div>
+    <p class="note" id="check-note" hidden>Invoices are checked per supplier: the customer and product filters do not change this page.</p>
+    <div class="checks"><ul class="found" id="iss-list" aria-label="Findings"></ul><section class="tile" id="iss-detail" aria-label="Chosen finding" tabindex="0"></section></div>
+    <section id="resolved" class="tile" hidden><h2>No longer found since last month</h2><ul id="resolved-list" class="points"></ul></section>
+    <p class="note" id="tol-note"></p>
+  </div>
+
+  <div data-panel="customers" hidden>
+    <p id="cust-off" class="blank-page" hidden>Customer margins are not calculated: <code>allow_sim_level_detail</code> is off in config.yaml, so there is no per_sim file.</p>
+    <section class="tile" id="cust-on">
+      <div class="tools">
+        <label class="find"><i class="i" style="--i:url(assets/search.svg)"></i><input type="search" id="cust-q" placeholder="Customer or supplier" aria-label="Search customers"></label>
+        <select id="cust-f" aria-label="Filter customers">
+          <option value="">All customers</option><option value="loss">Loss-making</option><option value="losssims">Has loss-making SIMs</option><option value="drop">Gross Profit decreased</option>
+          <option value="new">New</option><option value="gone">Gone</option><option value="unknown">Has unknown SIMs</option>
+        </select>
+        <span class="muted small" id="cust-shown" role="status"></span>
+      </div>
+      <div class="scroll fit" tabindex="0" role="region" aria-label="Customer margins"><table id="cust-table"></table></div>
+    </section>
+    <p class="note">Revenue, COGS, Gross Profit and margin cover the SIMs where both amounts are known; the rest is under “What to look at”. SIMs with no customer show what the supplier charged. ▲ and ▼ show the change from the previous month; for margin, in percentage points (pp).</p>
+  </div>
+
+  <div data-panel="products" hidden>
+    <p id="prod-off" class="blank-page" hidden>Product margins are not calculated: <code>allow_sim_level_detail</code> is off in config.yaml, so there is no per_sim file.</p>
+    <section class="tile" id="prod-on"><div class="scroll fit" tabindex="0" role="region" aria-label="Product margins"><table id="prod-table"></table></div></section>
+    <p class="note">A product is the plan billed to the customer. A SIM billed for several products counts under the one with the largest amount. Revenue, COGS, Gross Profit and margin cover the SIMs where both amounts are known; the rest is under “What to look at”. SIMs with no customer show what the supplier charged.</p>
+  </div>
+
+  <div data-panel="suppliers" hidden><section class="tile"><div class="scroll fit" tabindex="0" role="region" aria-label="Suppliers"><table id="ops"></table></div></section><p class="note" id="op-note"></p></div>
+
+  <div data-panel="agents" hidden>
+    <form class="tile launch" id="run-form">
+      <label>Month <select id="run-period"></select></label>
+      <div><label class="check"><input type="checkbox" id="run-force"> Recalculate even if the data has not changed</label>
+      <label class="check"><input type="checkbox" id="run-send"> Send the summary by e-mail</label></div>
+      <button class="btn blue" id="run-btn" type="submit">Run director</button>
+      <span id="run-msg" role="status"></span>
+    </form>
+    <div class="two wide-first">
+      <section class="tile"><h2 id="run-title">Last run</h2><p class="note" id="run-mode"></p><div id="steps"></div></section>
+      <section class="tile"><h2>Run history</h2><ul class="history" id="runs"></ul><p id="runs-foot"><button type="button" class="more" id="runs-all"></button></p><p class="note" id="email-note" style="margin-top:12px"></p></section>
+    </div>
+  </div>
+</main>
+</div>
+<dialog id="sheet" closedby="any" aria-labelledby="sheet-title">
+  <div class="sheet-in">
+    <div class="sheet-head">
+      <div class="sheet-line"><button type="button" class="round" id="sheet-back" aria-label="Back" hidden><i class="i" style="--i:url(assets/back.svg)"></i></button><h1 id="sheet-title"></h1><span id="sheet-badge"></span></div>
+      <div class="sheet-more"><nav class="chips" id="sheet-tabs" aria-label="Sections of this panel"></nav><span class="upd" id="sheet-upd"></span></div>
+    </div>
+    <div class="sheet-body" id="sheet-body"></div>
+  </div>
+  <button type="button" class="round sheet-close" id="sheet-close" aria-label="Close"><i class="i" style="--i:url(assets/close.svg)"></i></button>
+</dialog>
+<script src="site.js"></script>
+</body>
+</html>
